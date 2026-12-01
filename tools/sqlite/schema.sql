@@ -26,6 +26,7 @@ CREATE TABLE places (
     min_zoom INTEGER CHECK (min_zoom >= 0),
     label_min_zoom INTEGER CHECK (label_min_zoom >= 0),
     label INTEGER CHECK (label IN (0, 1)),
+    description TEXT NOT NULL DEFAULT '',
     UNIQUE (realm_id, slug),
     FOREIGN KEY (realm_id, category_id)
         REFERENCES categories(realm_id, id)

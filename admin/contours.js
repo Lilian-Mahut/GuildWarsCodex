@@ -1,6 +1,6 @@
-import { contourKey, contourTypes, addContourLayers, regionContourFromZones } from '../js/core/contours.js';
+import { contourKey, contourTypes, addContourLayers, regionContourGeometry } from '../js/core/contours.js?v=mission-hover';
 import { getName } from '../js/core/i18n.js';
-import { placeName, placeTypes, renderPlaceTree } from './place-list.js';
+import { placeName, placeTypes, renderPlaceTree } from './place-list.js?v=foldable-tree';
 
 export function initContourEditor(map, world, contours, request, assignments, rows) {
     const panel = document.getElementById('contours');
@@ -20,7 +20,9 @@ export function initContourEditor(map, world, contours, request, assignments, ro
     const places = [];
     const studioRows = new Map(rows.map(row => [contourKey(row), row]));
     let selectedIndex = -1;
-    const layers = addContourLayers(map, world, contours);
+    const layers = addContourLayers(map, world, contours, { revealRegionsOnHover: true });
+    const contourReferences = L.layerGroup().addTo(map);
+    map.createPane('gw-contour-references').style.zIndex = '392';
     const preview = L.layerGroup().addTo(map);
     const handles = L.layerGroup().addTo(map);
     map.createPane('gw-contour-handles').style.zIndex = '650';
@@ -102,7 +104,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         cancel.disabled = saving;
         const hint = derivedGeometry === null
             ? `${draft.length} sommets. Clique sur la carte pour en ajouter.`
-            : 'Contour calculé à partir des zones rattachées. Tu peux modifier sa couleur.';
+            : 'Contour calculé à partir des zones et missions rattachées. Tu peux modifier sa couleur.';
         status.textContent = saving ? 'Enregistrement…' : hint;
     }
 
@@ -133,6 +135,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         previous = null;
         handles.clearLayers();
         preview.clearLayers();
+        contourReferences.clearLayers();
         map.getContainer().classList.remove('gw-contour-editing');
         chooser.inert = false;
         colors.hidden = true;
@@ -145,12 +148,26 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         const { place, item, key } = places[selectedIndex];
         previous = published.get(key) ?? null;
         draft = previous?.points.map(point => [...point]) ?? [];
-        const union = regionContourFromZones(world, published.values(), place);
+        const union = regionContourGeometry(world, published.values(), place);
         derivedGeometry = union?.map(polygon => polygon.map(ring => ring.map(unproject))) ?? null;
         colors.hidden = false;
         picker.value = previous?.color ?? contourTypes[place.category].color;
         hex.value = picker.value.toUpperCase();
-        layers.show(place.category);
+        if (place.category === 'zone' || place.category === 'mission') {
+            for (const [otherKey, contour] of published) {
+                if (otherKey === key || contour.realm !== place.realm) continue;
+                if (contour.category !== 'zone' && contour.category !== 'mission') continue;
+                L.polygon(contour.points.map(unproject), {
+                    pane: 'gw-contour-references',
+                    color: contour.color ?? contourTypes[contour.category].color,
+                    weight: 2,
+                    fill: false,
+                    interactive: false
+                }).addTo(contourReferences);
+            }
+        } else {
+            layers.show(place.category);
+        }
         const boundsPoints = derivedGeometry?.flat(2) ?? draft.map(unproject);
         if (boundsPoints.length) map.fitBounds(L.latLngBounds(boundsPoints), { maxZoom: derivedGeometry === null ? 4 : 1, padding: [45, 45] });
         else map.setView(unproject([item.x, item.y]), 4);

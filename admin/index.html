@@ -8,10 +8,10 @@
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="css/base.css?v=map-labels" />
     <link rel="stylesheet" href="css/markers.css?v=map-labels" />
-    <link rel="stylesheet" href="admin/admin.css?v=contour-tree" />
+    <link rel="stylesheet" href="admin/admin.css?v=place-popup" />
     <link rel="stylesheet" href="css/cursors.css" />
     <script defer src="vendor/leaflet/leaflet.js"></script>
-    <script type="module" src="admin/admin.js?v=contour-tree"></script>
+    <script type="module" src="admin/admin.js?v=place-popup"></script>
   </head>
   <body>
     <div id="layout">
@@ -98,6 +98,10 @@
               <option value="true">Toujours</option>
               <option value="false">Jamais</option>
             </select>
+          </label>
+          <label id="placeDescription" hidden>
+            Texte de la fenêtre sur la carte
+            <textarea name="description" rows="5" disabled></textarea>
           </label>
           <button type="submit">Appliquer à la liste</button>
         </form>

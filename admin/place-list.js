@@ -25,7 +25,13 @@ const orderPlaces = (a, b) => compareNames(placeName(a.r), placeName(b.r))
     || compareNames(placeTypes[a.r.category] ?? a.r.category, placeTypes[b.r.category] ?? b.r.category)
     || a.i - b.i;
 
-export function renderPlaceTree(list, visible, rows, world, assignments, selected, select, validPoint) {
+const expandedByList = new WeakMap();
+let treeCount = 0;
+
+export function renderPlaceTree(list, visible, rows, world, assignments, selected, select, validPoint, { showMatches = false } = {}) {
+    if (!expandedByList.has(list)) expandedByList.set(list, { id: ++treeCount, opened: new Set(), closedMatches: new Set() });
+    const { id, opened, closedMatches } = expandedByList.get(list);
+    let branchCount = 0;
     const scroll = list.scrollTop;
     const hadFocus = list.contains(document.activeElement);
     const roots = new Map();
@@ -36,7 +42,7 @@ export function renderPlaceTree(list, visible, rows, world, assignments, selecte
         if (!roots.has(id)) {
             const config = world.realms.find(realm => realm.id === id);
             const row = known.get(JSON.stringify([id, '_realm', '_realm']));
-            roots.set(id, { name: row ? placeName(row) : config?.name ?? id, regions: new Map(), config });
+            roots.set(id, { name: row ? placeName(row) : config?.name ?? id, regions: new Map(), config, key: JSON.stringify([id]) });
         }
         return roots.get(id);
     }
@@ -46,7 +52,7 @@ export function renderPlaceTree(list, visible, rows, world, assignments, selecte
             const row = known.get(JSON.stringify([realmId, 'region', id]));
             const config = realm.config?.categories.region?.items.find(item => item.id === id);
             const name = id === 'depths-of-tyria' ? 'Profondeurs de la Tyrie' : config?.name ?? 'Région à préciser';
-            realm.regions.set(id, { name: row ? placeName(row) : name, places: [], unassigned: !id });
+            realm.regions.set(id, { name: row ? placeName(row) : name, places: [], unassigned: !id, key: JSON.stringify([realmId, id]) });
         }
         return realm.regions.get(id);
     }
@@ -90,32 +96,55 @@ export function renderPlaceTree(list, visible, rows, world, assignments, selecte
         return button;
     }
 
-    function heading(group, tag) {
-        const node = document.createElement(tag);
-        if (group.entry) node.append(makeButton(group.entry));
-        else node.textContent = group.name;
-        return node;
+    function appendBranch(parent, group, tag, children) {
+        const heading = document.createElement(tag);
+        const title = group.entry ? makeButton(group.entry) : document.createElement('span');
+        if (!group.entry) title.textContent = group.name;
+
+        if (children.childElementCount) {
+            const toggle = document.createElement('button');
+            toggle.className = 'place-tree-toggle';
+            toggle.type = 'button';
+            children.id = 'place-tree-' + id + '-' + ++branchCount;
+            toggle.setAttribute('aria-controls', children.id);
+            const setExpanded = expanded => {
+                children.hidden = !expanded;
+                toggle.textContent = expanded ? '−' : '+';
+                toggle.setAttribute('aria-expanded', String(expanded));
+                toggle.setAttribute('aria-label', (expanded ? 'Replier ' : 'Déplier ') + group.name);
+            };
+            const state = showMatches ? closedMatches : opened;
+            setExpanded(showMatches !== state.has(group.key));
+            toggle.onclick = () => {
+                const expanded = children.hidden;
+                if (showMatches !== expanded) state.add(group.key);
+                else state.delete(group.key);
+                setExpanded(expanded);
+            };
+            heading.append(toggle);
+        }
+        heading.append(title);
+        parent.append(heading);
+        if (children.childElementCount) parent.append(children);
     }
 
     const tree = document.createElement('ul');
     tree.className = 'place-tree';
     for (const realm of [...roots.values()].sort(byName)) {
         const item = document.createElement('li');
-        item.append(heading(realm, 'h2'));
         const regions = document.createElement('ul');
         for (const region of [...realm.regions.values()].sort((a, b) => Number(a.unassigned) - Number(b.unassigned) || byName(a, b))) {
             const group = document.createElement('li');
-            group.append(heading(region, 'h3'));
             const places = document.createElement('ul');
             for (const entry of region.places.sort(orderPlaces)) {
                 const leaf = document.createElement('li');
                 leaf.append(makeButton(entry, true));
                 places.append(leaf);
             }
-            if (places.childElementCount) group.append(places);
+            appendBranch(group, region, 'h3', places);
             regions.append(group);
         }
-        if (regions.childElementCount) item.append(regions);
+        appendBranch(item, realm, 'h2', regions);
         tree.append(item);
     }
     list.replaceChildren(tree);

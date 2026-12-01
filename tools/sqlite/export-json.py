@@ -99,9 +99,7 @@ def main():
         ]
 
         places = db.execute("""
-            SELECT id, realm_id, category_id, slug, name_en,
-                   x, y, min_zoom, label_min_zoom, label
-            FROM places
+            SELECT * FROM places
             ORDER BY id
         """).fetchall()
 
@@ -143,6 +141,9 @@ def main():
 
         if place["label"] is not None:
             item["label"] = bool(place["label"])
+
+        if "description" in place.keys() and place["description"]:
+            item["description"] = place["description"]
 
         items[(realm, category)].append(item)
 

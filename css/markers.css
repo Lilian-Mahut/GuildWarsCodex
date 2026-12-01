@@ -117,3 +117,8 @@
     .gw-portal::before { opacity: 1; }
     .gw-portal::after  { opacity: 0; }
 }
+.gw-place-description {
+    margin-top: 6px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

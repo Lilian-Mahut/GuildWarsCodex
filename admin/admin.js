@@ -1,18 +1,17 @@
-import { loadWorld } from '../js/core/loader.js';
+import { loadWorld } from '../js/core/loader.js?v=region-missions';
 import { initMap } from '../js/core/map.js';
-import { addMarkers } from '../js/core/markers.js';
+import { addMarkers, defaultPlaceDescription, placePopupCategories } from '../js/core/markers.js?v=place-popup';
 import { initI18n } from '../js/core/i18n.js';
-import { loadContours } from '../js/core/contours.js';
-import { fetchJsonOptional } from '../js/core/http.js';
-import { compareNames, placeTypes, renderPlaceTree } from './place-list.js';
-import { initContourEditor } from './contours.js?v=contour-tree';
+import { loadContours } from '../js/core/contours.js?v=mission-hover';
+import { compareNames, placeTypes, renderPlaceTree } from './place-list.js?v=foldable-tree';
+import { initContourEditor } from './contours.js?v=mission-hover';
 
 const $ = (id) => document.getElementById(id);
 const form = $('editor');
 let rows = [], realms = {}, selected = -1, picking = false, dirty = false, map, world, pinLayer;
 let regionAssignments = {};
 let positionHistory = []; const NEAR_DISTANCE = 12;
-const keys = ['realm','category','id','name_en','x','y','name_fr','name_es','name_de','minZoom','labelMinZoom','label'];
+const keys = ['realm','category','id','name_en','x','y','name_fr','name_es','name_de','minZoom','labelMinZoom','label','description'];
 const notify = (message, error=false) => { $('notice').textContent=message; $('notice').classList.toggle('error',error); };
 const categoryLabels = {
     collector: 'Collectionneur',
@@ -49,6 +48,13 @@ function updateCategories() {
         '— Choisir une catégorie —',
         placeTypes
     );
+    updateDescriptionField();
+}
+
+function updateDescriptionField() {
+    const allowed = placePopupCategories.has(form.elements.category.value);
+    $('placeDescription').hidden = !allowed;
+    form.elements.description.disabled = !allowed;
 }
 function refreshFilters(){
     options($('realmFilter'),Object.keys(realms),'Tous les royaumes');
@@ -140,7 +146,9 @@ function renderPins(){
 }
 
 function renderList() {
-    renderPlaceTree($('list'), filtered(), rows, world, regionAssignments, selected, select, validPoint);
+    const showMatches = Boolean($('search').value.trim() || $('realmFilter').value
+        || $('categoryFilter').value || $('qualityFilter').value !== 'all');
+    renderPlaceTree($('list'), filtered(), rows, world, regionAssignments, selected, select, validPoint, { showMatches });
 
     renderPins();
     renderQuality();
@@ -161,6 +169,7 @@ function select(i, center=true){
 form.elements.realm.value = r.realm || '';
     updateCategories();
     keys.forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??'';});
+    updateDescriptionField();
     renderList();
     if(center && map && world && validPoint(r)) {
         const target=map.unproject([Number(r.x),Number(r.y)],world.maxZoom);
@@ -244,10 +253,8 @@ async function request(path,method='GET',data){
 }
 async function init(){
     try{
-        const [data,loadedWorld,assignments]=await Promise.all([
-            request('/api/places'), loadWorld(), fetchJsonOptional('admin/region-assignments.json')
-        ]);
-        regionAssignments = assignments;
+        const [data,loadedWorld]=await Promise.all([request('/api/places'), loadWorld()]);
+        regionAssignments = loadedWorld.regionAssignments;
         rows=data.rows;realms=data.realms;world=loadedWorld;
         await initI18n(world.realms.map(realm => realm.id));
         map = initMap(world);
@@ -297,6 +304,8 @@ $('qualityFilter').onchange=renderList;
 $('realmFilter').onchange=()=>{refreshFilters();renderList();};
 $('categoryFilter').onchange=renderList;
 form.elements.realm.onchange=updateCategories;
+form.elements.category.onchange=updateDescriptionField;
+form.elements.description.placeholder=defaultPlaceDescription;
 form.onsubmit=e=>{e.preventDefault();applyForm();};
 $('new').onclick = () => {
     // Rendre le nouveau lieu visible, même si des filtres sont actifs.

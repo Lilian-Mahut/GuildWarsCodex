@@ -1,8 +1,8 @@
-import { loadWorld } from './core/loader.js';
+import { loadWorld } from './core/loader.js?v=region-missions';
 import { initI18n, onLanguageChange, t } from './core/i18n.js';
 import { initMap } from './core/map.js';
-import { addMarkers } from './core/markers.js';
-import { addContourLayers, loadContours } from './core/contours.js';
+import { addMarkers } from './core/markers.js?v=place-popup';
+import { addContourLayers, loadContours } from './core/contours.js?v=mission-hover';
 import { addLanguageControl } from './core/language-control.js';
 
 try {

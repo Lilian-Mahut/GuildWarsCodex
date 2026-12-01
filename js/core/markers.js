@@ -2,6 +2,8 @@ import { getIconScale, isVisible, hasLabel, isLabelVisible } from './zoom-rules.
 import { getName, onLanguageChange, t } from './i18n.js';
 
 const SHARED_ICONS = 'assets/shared/icons/';
+export const placePopupCategories = new Set(['town', 'outpost', 'mission', 'arena']);
+export const defaultPlaceDescription = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
 
 // Affiche le nom (dans la langue courante) sur le nom, l'alt de l'icône et le tooltip
 function setEntryName(entry) {
@@ -19,6 +21,7 @@ function setEntryName(entry) {
         entry.labelEl.textContent = label;
     }
     if (entry.imgEl) entry.imgEl.alt = name;
+    if (entry.popupTitle) entry.popupTitle.textContent = name;
 
     const tooltip = entry.marker.getTooltip();
     if (tooltip) tooltip.setContent(name);
@@ -77,6 +80,19 @@ const imgHtml = isText
         labelEl: root.querySelector('.gw-label')
     };
 
+    if (placePopupCategories.has(category) && !isText) {
+        const content = document.createElement('div');
+        const title = document.createElement('strong');
+        const description = document.createElement('div');
+        description.className = 'gw-place-description';
+        description.textContent = item.description?.trim() || defaultPlaceDescription;
+        content.append(title, description);
+        marker.bindPopup(content, {
+            className: 'gw-place-popup', offset: [14, -12], maxWidth: 280, maxHeight: 240
+        });
+        entry.popupTitle = title;
+    }
+
     setEntryName(entry);
     return entry;
 }
@@ -98,7 +114,9 @@ function applyZoom(entries, world, zoom) {
         e.root.style.marginTop = `${-height / 2}px`;
         e.el.style.setProperty('--half', `${height / 2}px`);
         e.el.style.setProperty('--s', iconScale);
-        e.el.classList.toggle('is-hidden', !isVisible(zoom, e.rule, e.item));
+        const visible = isVisible(zoom, e.rule, e.item);
+        e.el.classList.toggle('is-hidden', !visible);
+        if (!visible && e.popupTitle) e.marker.closePopup();
 
         if (e.isText) return;   // pas d'icône ni de tooltip pour le texte seul
 
@@ -192,6 +210,7 @@ export function addMarkers(map, world, control) {
                 for (const entry of groups.get(category) ?? []) {
                     entry.root.classList.toggle('gw-category-hidden', !visible);
                     if (!visible && entry.marker.getTooltip()) entry.marker.closeTooltip();
+                    if (!visible && entry.popupTitle) entry.marker.closePopup();
                 }
             };
             group.on('add', () => setVisible(true));

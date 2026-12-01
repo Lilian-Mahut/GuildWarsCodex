@@ -18,7 +18,7 @@ LANGUAGES = ("fr", "es", "de")
 COLUMNS = [
     "realm", "category", "id", "name_en",
     "x", "y", "name_fr", "name_es", "name_de",
-    "minZoom", "labelMinZoom", "label"
+    "minZoom", "labelMinZoom", "label", "description"
 ]
 
 
@@ -40,9 +40,7 @@ def load_rows():
         db.execute("BEGIN")
 
         places = db.execute("""
-            SELECT id, realm_id, category_id, slug, name_en,
-                   x, y, min_zoom, label_min_zoom, label
-            FROM places
+            SELECT * FROM places
             ORDER BY id
         """).fetchall()
 
@@ -79,6 +77,7 @@ def load_rows():
             "name_de": translated.get((place["id"], "de"), place["name_en"]),
             "minZoom": to_text(place["min_zoom"]),
             "labelMinZoom": to_text(place["label_min_zoom"]),
+            "description": place["description"] if "description" in place.keys() else "",
             "label": (
                 "" if place["label"] is None
                 else "true" if place["label"] else "false"
@@ -150,6 +149,8 @@ def save_place(db, row):
         int(row["labelMinZoom"]) if row["labelMinZoom"] else None,
         int(label in ("true", "vrai", "oui", "yes", "1")) if label else None,
     )).fetchone()[0]
+    if "description" in row:
+        db.execute("UPDATE places SET description = ? WHERE id = ?", (row["description"], place_id))
     for language in LANGUAGES:
         name = row[f"name_{language}"]
         if name == row["name_en"]:
@@ -164,7 +165,10 @@ def save_place(db, row):
 
 def save_rows(rows, realm_configs):
     """Enregistre un instantané validé et sauvegarde la base avant modification."""
-    rows = [{key: str(row.get(key, "")).strip() for key in COLUMNS} for row in rows]
+    rows = [
+        {key: str(row.get(key, "")).strip() for key in COLUMNS if key != "description" or key in row}
+        for row in rows
+    ]
     assign_ids(rows)
     places = [row for row in rows if row["category"] != "_realm"]
     realms = [row for row in rows if row["category"] == "_realm"]
@@ -172,6 +176,8 @@ def save_rows(rows, realm_configs):
     with closing(connect("rw")) as db, db:
         db.execute("BEGIN IMMEDIATE")
         backup_path = backup_database()
+        if not any(column["name"] == "description" for column in db.execute("PRAGMA table_info(places)")):
+            db.execute("ALTER TABLE places ADD COLUMN description TEXT NOT NULL DEFAULT ''")
         db.executemany(
             "INSERT INTO categories (realm_id, id, file_path) VALUES (?, ?, ?) "
             "ON CONFLICT(realm_id, id) DO NOTHING",

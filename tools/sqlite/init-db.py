@@ -145,13 +145,14 @@ def main():
                 cursor = db.execute(
                     """INSERT INTO places
                        (realm_id, category_id, slug, name_en,
-                        x, y, min_zoom, label_min_zoom, label)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        x, y, min_zoom, label_min_zoom, label, description)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         realm, category, slug, name, x, y,
                         optional_zoom(row.get("minZoom")),
                         optional_zoom(row.get("labelMinZoom")),
-                        optional_label(row.get("label"))
+                        optional_label(row.get("label")),
+                        (row.get("description") or "").strip()
                     )
                 )
                 places_count += 1
