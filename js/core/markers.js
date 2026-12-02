@@ -1,4 +1,4 @@
-import { getIconScale, isVisible, hasLabel, isLabelVisible } from './zoom-rules.js';
+import { getIconScale, isVisible, hasLabel, isLabelVisible } from './zoom-rules.js?v=zoom-one-markers';
 import { getName, onLanguageChange, t } from './i18n.js';
 
 const SHARED_ICONS = 'assets/shared/icons/';
@@ -44,6 +44,7 @@ function createEntry(map, world, realm, category, def, rule, item) {
         `realm-${realm.id}`,
         `cat-${category}`,
         isText ? 'gw-item--text' : '',
+        zoom === 1 && rule.zoomOneDot ? 'gw-item--dot' : '',
         isVisible(zoom, rule, item) ? '' : 'is-hidden'
     ].join(' ');
 
@@ -55,6 +56,7 @@ const imgHtml = isText
         ? '<span class="gw-icon gw-portal" aria-hidden="true"></span>'
         : `<img class="gw-icon" src="${iconsPath}${iconDef.file}" draggable="false">`;
 
+    const dotHtml = rule.zoomOneDot ? '<span class="gw-icon gw-zoom-one-dot" aria-hidden="true"></span>' : '';
     const labelHtml = (isText || hasLabel(rule, item)) ? `
         <span class="gw-label${isText || isLabelVisible(zoom, rule, item) ? '' : ' is-off'}"></span>` : '';
 
@@ -63,7 +65,7 @@ const imgHtml = isText
         iconSize: size,
         iconAnchor: [size[0] / 2, half],
         html: `<div class="${classes}" style="--s:${getIconScale(zoom, world)};--half:${half}px">
-                   ${imgHtml}${labelHtml}
+                   ${imgHtml}${dotHtml}${labelHtml}
                </div>`
     });
 
@@ -116,6 +118,7 @@ function applyZoom(entries, world, zoom) {
         e.el.style.setProperty('--s', iconScale);
         const visible = isVisible(zoom, e.rule, e.item);
         e.el.classList.toggle('is-hidden', !visible);
+        e.el.classList.toggle('gw-item--dot', zoom === 1 && Boolean(e.rule.zoomOneDot));
         if (!visible && e.popupTitle) e.marker.closePopup();
 
         if (e.isText) return;   // pas d'icône ni de tooltip pour le texte seul

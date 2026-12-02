@@ -117,6 +117,25 @@
     .gw-portal::before { opacity: 1; }
     .gw-portal::after  { opacity: 0; }
 }
+.gw-icon.gw-zoom-one-dot {
+    display: none;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: 13.5px;
+    height: 13.5px;
+    border: 1px solid #342c25;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff8e9, var(--gw-dot-color, #b6bec2) 45%, #403d39);
+    box-shadow: 1px 2px 3px #0009;
+}
+
+.gw-item--dot .gw-icon:not(.gw-zoom-one-dot) { display: none; }
+.gw-item--dot .gw-icon.gw-zoom-one-dot { display: block; }
+.cat-town { --gw-dot-color: #e6ac48; }
+.cat-arena { --gw-dot-color: #da514d; }
+
 .gw-place-description {
     margin-top: 6px;
     white-space: pre-wrap;

@@ -25,6 +25,7 @@
     },
     "arena": {
       "kind": "icon",
+      "zoomOneDot": true,
       "minZoom": 1,
       "labelMinZoom": 0,
       "hiddenLabelZooms": [
@@ -43,6 +44,7 @@
     },
     "gate": {
       "kind": "icon",
+      "visibleAtZoomOne": true,
       "minZoom": 1,
       "labelMinZoom": 1,
       "hiddenLabelZooms": [
@@ -67,6 +69,7 @@
     },
     "mission": {
       "kind": "icon",
+      "zoomOneDot": true,
       "minZoom": 1,
       "labelMinZoom": 3,
       "maxZoom": 4,
@@ -128,6 +131,7 @@
     },
     "town": {
       "kind": "icon",
+      "zoomOneDot": true,
       "minZoom": 1,
       "labelMinZoom": 0,
       "iconSizes": {

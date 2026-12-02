@@ -7,7 +7,10 @@ export function getIconScale(zoom, world) {
 export function isVisible(zoom, rule, item) {
     if (rule.visibleZooms && !rule.visibleZooms.includes(zoom)) return false;
     if (zoom === 0 && !rule.overview) return false;
-    if (zoom === 1 && !rule.visibleAtZoomOne) return false;
+    if (zoom === 1) {
+        if (rule.zoomOneDot) return true;
+        if (!rule.visibleAtZoomOne) return false;
+    }
     const min = item.minZoom ?? rule.minZoom ?? 0;
     const max = rule.maxZoom ?? Infinity;
     return zoom >= min && zoom <= max;
