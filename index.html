@@ -15,9 +15,24 @@
     
     <link rel="stylesheet" href="css/cursors.css" />
     <script src="vendor/leaflet/leaflet.js" defer></script>
-    <script type="module" src="js/app.js?v=region-labels-front" defer></script>
+    <link rel="stylesheet" href="css/search.css?v=compact" />
+    <script type="module" src="js/app.js?v=compact-search" defer></script>
 </head>
 <body>
     <div id="map"></div>
+    <div id="map-search-menu" hidden>
+        <button id="map-search-toggle" class="map-search-trigger" type="button" aria-controls="map-search" aria-expanded="false">
+            <span class="map-search-burger" aria-hidden="true"><i></i><i></i><i></i></span>
+        </button>
+        <button id="map-search-compact" class="map-search-trigger" type="button" aria-controls="map-search" aria-expanded="false">
+            <span class="map-search-lens" aria-hidden="true"></span>
+            <span aria-hidden="true">···</span>
+        </button>
+        <form id="map-search" role="search" hidden>
+            <input type="search" name="query" autocomplete="off" />
+            <ul id="map-search-results" hidden></ul>
+            <div id="map-search-status" role="status"></div>
+        </form>
+    </div>
 </body>
 </html>

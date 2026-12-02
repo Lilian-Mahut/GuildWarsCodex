@@ -1,4 +1,6 @@
 {
+  "search.placeholder": "Search for a place…",
+  "search.empty": "No places found.",
   "app.title": "Guild Wars Codex",
   "language": "Language",
   "contours.regions": "Regions",

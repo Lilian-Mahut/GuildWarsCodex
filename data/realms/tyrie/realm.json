@@ -5,6 +5,7 @@
     "x": 8000,
     "y": 11000
   },
+  "missionsWithRegionColor": ["nolani-academy"],
   "regionContourZones": {
     "ascalon": [
       "ascalon-foothills",

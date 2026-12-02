@@ -1,4 +1,4 @@
-import { contourKey, contourTypes, addContourLayers, regionContourGeometry } from '../js/core/contours.js?v=mission-hover';
+import { contourKey, contourTypes, contourColor, contourColorRegionId, addContourLayers, regionContourGeometry } from '../js/core/contours.js?v=nolani-region-color';
 import { getName } from '../js/core/i18n.js';
 import { placeName, placeTypes, renderPlaceTree } from './place-list.js?v=foldable-tree';
 
@@ -20,7 +20,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
     const places = [];
     const studioRows = new Map(rows.map(row => [contourKey(row), row]));
     let selectedIndex = -1;
-    const layers = addContourLayers(map, world, contours, { revealRegionsOnHover: true });
+    const layers = addContourLayers(map, world, contours, { revealOnHover: true });
     const contourReferences = L.layerGroup().addTo(map);
     map.createPane('gw-contour-references').style.zIndex = '392';
     const preview = L.layerGroup().addTo(map);
@@ -57,6 +57,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
     let derivedGeometry = null;
     let previous = null;
     let saving = false;
+    let inheritsRegionColor = false;
     const hexColor = () => {
         const value = hex.value.trim().replace(/^#/, '');
         return /^[0-9a-f]{6}$/i.test(value) ? '#' + value.toLowerCase() : null;
@@ -100,12 +101,14 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         undo.disabled = saving || draft.length === 0;
         restart.disabled = saving || draft.length === 0;
         updateColorControls();
-        picker.disabled = hex.disabled = saving;
+        picker.disabled = hex.disabled = saving || inheritsRegionColor;
         cancel.disabled = saving;
         const hint = derivedGeometry === null
             ? `${draft.length} sommets. Clique sur la carte pour en ajouter.`
             : 'Contour calculé à partir des zones et missions rattachées. Tu peux modifier sa couleur.';
-        status.textContent = saving ? 'Enregistrement…' : hint;
+        status.textContent = saving ? 'Enregistrement…'
+            : inheritsRegionColor ? hint + ' La couleur est définie par la région.'
+            : hint;
     }
 
     function updateColorControls() {
@@ -126,7 +129,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         drawPreview();
         status.textContent = color
             ? 'Couleur mise à jour dans l’aperçu.'
-            : 'Saisis six chiffres ou lettres de A à F, par exemple #A9D5C2.';
+            : 'Saisis six chiffres ou lettres de A à F, par exemple #FFFFFF.';
     };
 
     function stop(message) {
@@ -151,7 +154,8 @@ export function initContourEditor(map, world, contours, request, assignments, ro
         const union = regionContourGeometry(world, published.values(), place);
         derivedGeometry = union?.map(polygon => polygon.map(ring => ring.map(unproject))) ?? null;
         colors.hidden = false;
-        picker.value = previous?.color ?? contourTypes[place.category].color;
+        inheritsRegionColor = Boolean(contourColorRegionId(world, place));
+        picker.value = contourColor(world, published, previous ?? place);
         hex.value = picker.value.toUpperCase();
         if (place.category === 'zone' || place.category === 'mission') {
             for (const [otherKey, contour] of published) {
@@ -159,7 +163,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
                 if (contour.category !== 'zone' && contour.category !== 'mission') continue;
                 L.polygon(contour.points.map(unproject), {
                     pane: 'gw-contour-references',
-                    color: contour.color ?? contourTypes[contour.category].color,
+                    color: contourColor(world, published, contour),
                     weight: 2,
                     fill: false,
                     interactive: false
@@ -194,7 +198,7 @@ export function initContourEditor(map, world, contours, request, assignments, ro
             const { place } = places[selectedIndex];
             const payload = {
                 ...place, points: draft, previous: previous?.points ?? null,
-                color: hexColor(), previousColor: previous?.color ?? null
+                ...(!inheritsRegionColor && { color: hexColor(), previousColor: previous?.color ?? null })
             };
             const result = await request('/api/contours', 'POST', payload);
             published.clear();

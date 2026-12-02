@@ -1,0 +1,98 @@
+#map-search-menu {
+    position: absolute;
+    z-index: 1000;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    max-width: calc(100% - 24px);
+    color: #fbedc8;
+    font: 14px system-ui, sans-serif;
+}
+
+#map-search-menu[hidden], #map-search-menu [hidden] { display: none; }
+
+#map-search { width: min(360px, calc(100vw - 120px)); }
+
+.map-search-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid #827356;
+    border-radius: 6px;
+    background: #19232c;
+    color: inherit;
+    box-shadow: 0 2px 6px #0009;
+    cursor: pointer;
+}
+
+.map-search-trigger:hover { background: #31424f; }
+#map-search-compact { width: 68px; font-size: 19px; }
+
+.map-search-burger { display: grid; gap: 4px; }
+.map-search-burger i { display: block; width: 17px; height: 2px; background: currentColor; }
+#map-search-toggle[aria-expanded="true"] i:first-child { transform: translateY(6px) rotate(45deg); }
+#map-search-toggle[aria-expanded="true"] i:nth-child(2) { visibility: hidden; }
+#map-search-toggle[aria-expanded="true"] i:last-child { transform: translateY(-6px) rotate(-45deg); }
+
+.map-search-lens {
+    position: relative;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    margin-right: 3px;
+    border: 2px solid currentColor;
+    border-radius: 50%;
+}
+
+.map-search-lens::after {
+    content: "";
+    position: absolute;
+    width: 6px;
+    height: 2px;
+    top: 7px;
+    left: 7px;
+    background: currentColor;
+    transform: rotate(45deg);
+    transform-origin: left center;
+}
+
+#map-search input { height: 40px; font: inherit; }
+
+#map-search input, #map-search-results, #map-search-status:not(:empty) {
+    box-sizing: border-box;
+    width: 100%;
+    border: 1px solid #827356;
+    border-radius: 6px;
+    background: #19232c;
+    color: inherit;
+    box-shadow: 0 2px 6px #0009;
+}
+
+#map-search input, #map-search-status:not(:empty) {
+    padding: 10px 12px;
+}
+
+#map-search input::placeholder { color: #c7bfae; }
+#map-search-results { margin: 4px 0 0; padding: 4px; list-style: none; max-height: 55vh; overflow-y: auto; }
+#map-search-status:not(:empty) { margin-top: 4px; }
+
+#map-search-results button {
+    display: block;
+    width: 100%;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#map-search-results button:hover, #map-search-results button:focus-visible { background: #31424f; }
+#map-search-results small { display: block; margin-top: 2px; color: #d3cbba; }

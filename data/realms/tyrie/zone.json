@@ -2,7 +2,7 @@
   {"id": "ascalon-foothills", "name": "Ascalon Foothills", "x": 11782, "y": 7798, "minZoom": 4, "labelMinZoom": 4},
   {"id": "diessa-lowlands", "name": "Diessa Lowlands", "x": 12435, "y": 8323, "minZoom": 4, "labelMinZoom": 4},
   {"id": "flame-temple-corridor", "name": "Flame Temple Corridor", "x": 13008, "y": 7827, "minZoom": 4, "labelMinZoom": 4},
-  {"id": "dragons-gullet", "name": "Dragon's Gullet", "x": 13443, "y": 7910, "minZoom": 4, "labelMinZoom": 4},
+  {"id": "dragons-gullet", "name": "Dragon's Gullet", "x": 13337, "y": 7491, "minZoom": 4, "labelMinZoom": 4},
   {"id": "the-breach", "name": "The Breach", "x": 13414, "y": 8646, "minZoom": 4, "labelMinZoom": 4},
   {"id": "old-ascalon", "name": "Old Ascalon", "x": 13678, "y": 9147, "minZoom": 4, "labelMinZoom": 4},
   {"id": "eastern-frontier", "name": "Eastern Frontier", "x": 15144, "y": 8622, "minZoom": 4, "labelMinZoom": 4},
