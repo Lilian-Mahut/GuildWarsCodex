@@ -71,7 +71,7 @@ const imgHtml = isText
 
     const marker = L.marker(
         map.unproject([item.x, item.y], world.maxZoom),
-        { icon, interactive: !isText }
+        { icon, interactive: !isText, pane: category === 'region' ? 'gw-region-labels' : 'markerPane' }
     ).addTo(map);
 
     const root = marker.getElement();
@@ -143,6 +143,9 @@ function applyZoom(entries, world, zoom) {
 }
 
 export function addMarkers(map, world, control) {
+    const regionLabelsPane = map.getPane('gw-region-labels') ?? map.createPane('gw-region-labels');
+    regionLabelsPane.style.zIndex = '610';
+    regionLabelsPane.style.pointerEvents = 'none';
     const entries = [];
 
     console.table(

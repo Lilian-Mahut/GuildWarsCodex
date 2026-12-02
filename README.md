@@ -95,7 +95,7 @@ Possible future features include:
 
 ### Phase I — The Atlas
 - [ ] Complete interactive world maps
-- [ ] Multilingual location markers
+- [x] Multilingual location markers
 - [ ] Search and navigation
 - [ ] Responsive interface
 - [ ] Public beta release
