@@ -2,29 +2,84 @@
   "id": "eotn",
   "name": "Eye of the North",
   "title": {
-    "x": 5700,
-    "y": 1500
+    "x": 13000,
+    "y": 3500
   },
   "categories": {
+    "collector": {
+      "file": "collector.json",
+      "icon": {
+        "file": "Collector_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "armor-collector": {
+      "file": "armor-collector.json",
+      "icon": {
+        "file": "Collector_Armor_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "resurrection-shrine": {
+      "file": "resurrection-shrine.json",
+      "icon": {
+        "file": "Resurrection_Shrine_icon.png",
+        "size": [
+          28,
+          27
+        ]
+      }
+    },
     "dungeon": {
       "file": "dungeon.json",
       "icon": {
         "file": "Dungeon_Icon.png",
-        "size": [32, 32]
+        "size": [
+          32,
+          32
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "4": [
+            32,
+            32
+          ],
+          "5": [
+            32,
+            32
+          ]
+        }
       }
     },
     "mission": {
       "file": "mission.json",
       "icon": {
         "file": "Mission_Icon.png",
-        "size": [64, 64]
+        "size": [
+          64,
+          64
+        ]
+      },
+      "rule": {
+        "maxZoom": 5,
+        "hiddenLabelZooms": [5]
       }
     },
     "outpost": {
       "file": "outpost.json",
       "icon": {
         "file": "Outpost_Icon.png",
-        "size": [25, 25]
+        "size": [
+          25,
+          25
+        ]
       }
     },
     "region": {
@@ -34,11 +89,17 @@
       "file": "town.json",
       "icon": {
         "file": "Town_Icon.png",
-        "size": [57, 57]
+        "size": [
+          57,
+          57
+        ]
       }
     },
     "zone": {
-      "file": "zone.json"
+      "file": "zone.json",
+      "rule": {
+        "visibleZooms": [4]
+      }
     }
   }
 }

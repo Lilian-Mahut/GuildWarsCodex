@@ -1,0 +1,51 @@
+{
+  "models": {
+    "1": {
+      "scale": 2.004759905956212,
+      "tx": -9.420196767638117,
+      "ty": -35.138379398196776,
+      "anchors": 47,
+      "medianError": 11.468625326013644
+    },
+    "2": {
+      "scale": 2.004178161820319,
+      "tx": 2146.754968495964,
+      "ty": 31317.887511115172,
+      "anchors": 28,
+      "medianError": 19.58693920147038
+    },
+    "3": {
+      "scale": 2.0048677652032945,
+      "tx": 8227.421366048471,
+      "ty": 18403.02171277016,
+      "anchors": 19,
+      "medianError": 10.798124440674796
+    }
+  },
+  "sources": [
+    "https://gwrevival.com/data/map/1.json",
+    "https://gwrevival.com/data/map/2.json",
+    "https://gwrevival.com/data/map/3.json",
+    "https://wiki.guildwars.com/wiki/List_of_Prophecies_missions_and_primary_quests",
+    "https://wiki.guildwars.com/wiki/List_of_Factions_missions_and_primary_quests",
+    "https://wiki.guildwars.com/wiki/List_of_Nightfall_missions_and_primary_quests",
+    "https://wiki.guildwars.com/wiki/List_of_Eye_of_the_North_missions_and_primary_quests"
+  ],
+  "unmapped": [
+    "Gate of Pain",
+    "Gate of Madness",
+    "Abaddon's Gate",
+    "The Shadow Nexus",
+    "The Ebony Citadel of Mallyx",
+    "Urgoz's Warren",
+    "The Deep",
+    "Glint's Challenge"
+  ],
+  "counts": {
+    "tyrie": 25,
+    "eotn": 11,
+    "cantha": 20,
+    "elona": 19
+  },
+  "coordinateNote": "Surface missions transformed from campaign coordinates using existing local town and outpost anchors. Existing marker positions retained. Competitive missions remain in their existing categories. Off-map missions require dedicated map support; Glints Challenge shares access with Central Transfer Chamber."
+}

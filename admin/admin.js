@@ -1,13 +1,25 @@
-import { loadWorld } from '../js/core/loader.js';
+import { loadWorld } from '../js/core/loader.js?v=region-missions';
 import { initMap } from '../js/core/map.js';
+import { addMarkers, defaultPlaceDescription, placePopupCategories } from '../js/core/markers.js?v=region-labels-front';
+import { initI18n } from '../js/core/i18n.js';
+import { loadContours } from '../js/core/contours.js?v=mission-hover';
+import { compareNames, placeTypes, renderPlaceTree } from './place-list.js?v=foldable-tree';
+import { initContourEditor } from './contours.js?v=mission-hover';
 
 const $ = (id) => document.getElementById(id);
 const form = $('editor');
 let rows = [], realms = {}, selected = -1, picking = false, dirty = false, map, world, pinLayer;
+let regionAssignments = {};
 let positionHistory = []; const NEAR_DISTANCE = 12;
-const keys = ['realm','category','id','name_en','x','y','name_fr','name_es','name_de','minZoom','labelMinZoom','label'];
+const keys = ['realm','category','id','name_en','x','y','name_fr','name_es','name_de','minZoom','labelMinZoom','label','description'];
 const notify = (message, error=false) => { $('notice').textContent=message; $('notice').classList.toggle('error',error); };
-function options(select, values, placeholder = '') {
+const categoryLabels = {
+    collector: 'Collectionneur',
+    'armor-collector': 'Collectionneur d’armure',
+    'resurrection-shrine': 'Sanctuaire de résurrection',
+};
+
+function options(select, values, placeholder = '', labels = {}) {
     const current = select.value;
 
     select.replaceChildren();
@@ -17,7 +29,7 @@ function options(select, values, placeholder = '') {
     }
 
     values.forEach(value => {
-        select.add(new Option(value, value));
+        select.add(new Option(labels[value] ?? value, value));
     });
 
     if ([...select.options].some(option => option.value === current)) {
@@ -32,14 +44,23 @@ function updateCategories() {
 
     options(
         form.elements.category,
-        realms[realm] || [],
-        '— Choisir une catégorie —'
+        (realms[realm] ?? []).slice().sort((a, b) => compareNames(placeTypes[a] ?? a, placeTypes[b] ?? b)),
+        '— Choisir une catégorie —',
+        placeTypes
     );
+    updateDescriptionField();
+}
+
+function updateDescriptionField() {
+    const allowed = placePopupCategories.has(form.elements.category.value);
+    $('placeDescription').hidden = !allowed;
+    form.elements.description.disabled = !allowed;
 }
 function refreshFilters(){
     options($('realmFilter'),Object.keys(realms),'Tous les royaumes');
     const categories = $('realmFilter').value ? realms[$('realmFilter').value] : [...new Set(Object.values(realms).flat())].sort();
-    options($('categoryFilter'),categories||[],'Toutes les catégories');
+    const sorted = (categories ?? []).slice().sort((a, b) => compareNames(placeTypes[a] ?? a, placeTypes[b] ?? b));
+    options($('categoryFilter'),sorted,'Toutes les catégories',placeTypes);
 }
 function isIncomplete(r, kind) {
     if (kind === 'missing-coords') return r.category !== '_realm' && !validPoint(r);
@@ -67,13 +88,6 @@ function renderPreview() {
 function filtered() {
     const q = $('search').value.trim().toLowerCase();
 
-    const compare = (a, b) =>
-        String(a || '').localeCompare(
-            String(b || ''),
-            'fr',
-            { sensitivity: 'base', numeric: true }
-        );
-
     return rows
         .map((r, i) => ({ r, i }))
         .filter(({ r }) =>
@@ -94,22 +108,35 @@ function filtered() {
             )) &&
 
             isIncomplete(r, $('qualityFilter').value)
-        )
-        .sort((a, b) =>
-            compare(a.r.realm, b.r.realm) ||
-            compare(a.r.category, b.r.category) ||
-            compare(a.r.name_en, b.r.name_en) ||
-            a.i - b.i
         );
 }
 
 function validPoint(r){return r.category!=='_realm' && r.x!=='' && r.y!=='' && Number.isFinite(Number(r.x))&&Number.isFinite(Number(r.y));}
 function renderPins(){
     pinLayer.clearLayers();
+    if (map.getZoom() === 0) return;
     const visible=filtered();
     visible.forEach(({r,i})=>{
         if(!validPoint(r))return;
-        const icon=L.divIcon({className:'',html:`<div class="admin-point ${i===selected?'selected':''}"></div>`,iconSize:[20,20],iconAnchor:[10,10]});
+        if (map.getZoom() === 1 && !world.layers[r.category]?.visibleAtZoomOne) return;
+        const realm = world.realms.find(({ id }) => id === r.realm);
+        const categoryIcon = categoryLabels[r.category] && realm?.categories[r.category]?.icon;
+        const pin = document.createElement(categoryIcon ? 'img' : 'div');
+        pin.classList.toggle('selected', i === selected);
+        if (categoryIcon) {
+            pin.classList.add('admin-category-icon');
+            pin.src = realm.iconsPath + categoryIcon.file;
+            pin.alt = '';
+        } else {
+            pin.classList.add('admin-point');
+        }
+        const regionOverview = r.category === 'region' && map.getZoom() === 1;
+        const icon = L.divIcon({
+            className: '',
+            html: pin,
+            iconSize: [20, 20],
+            iconAnchor: regionOverview ? [10, 32] : [10, 10]
+        });
         L.marker(map.unproject([Number(r.x),Number(r.y)],world.maxZoom),{icon,title:r.name_en||'Lieu',draggable:i===selected})
           .on('click',e=>{L.DomEvent.stopPropagation(e);select(i);})
           .on('dragstart',()=>{positionHistory.push({i,x:r.x,y:r.y});})
@@ -119,23 +146,9 @@ function renderPins(){
 }
 
 function renderList() {
-    const list = $('list');
-    list.replaceChildren();
-
-    filtered().forEach(({ r, i }) => {
-        const b = document.createElement('button');
-
-        b.type = 'button';
-        b.className = 'place' + (selected === i ? ' active' : '');
-
-        b.textContent =
-            `${r.realm} / ${r.category} / ${r.name_en || '(sans nom)'}` +
-            (validPoint(r) ? '' : ' ⚠ coordonnées');
-
-        b.onclick = () => select(i);
-
-        list.append(b);
-    });
+    const showMatches = Boolean($('search').value.trim() || $('realmFilter').value
+        || $('categoryFilter').value || $('qualityFilter').value !== 'all');
+    renderPlaceTree($('list'), filtered(), rows, world, regionAssignments, selected, select, validPoint, { showMatches });
 
     renderPins();
     renderQuality();
@@ -156,6 +169,7 @@ function select(i, center=true){
 form.elements.realm.value = r.realm || '';
     updateCategories();
     keys.forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??'';});
+    updateDescriptionField();
     renderList();
     if(center && map && world && validPoint(r)) {
         const target=map.unproject([Number(r.x),Number(r.y)],world.maxZoom);
@@ -169,7 +183,7 @@ function setPosition(i,x,y,remember=true){
     if(i===selected){form.elements.x.value=x;form.elements.y.value=y;}
     markDirty();renderList();
 }
-function markDirty(){dirty=true;notify('Modifications non enregistrées dans le CSV.');}
+function markDirty(){dirty=true;notify('Modifications non enregistrées dans SQLite.');}
 function applyForm() {
     if (selected < 0) return false;
 
@@ -239,18 +253,32 @@ async function request(path,method='GET',data){
 }
 async function init(){
     try{
-        const [data,loadedWorld]=await Promise.all([request('/api/places'),loadWorld()]);
+        const [data,loadedWorld]=await Promise.all([request('/api/places'), loadWorld()]);
+        regionAssignments = loadedWorld.regionAssignments;
         rows=data.rows;realms=data.realms;world=loadedWorld;
+        await initI18n(world.realms.map(realm => realm.id));
         map = initMap(world);
+        const contourEditor = initContourEditor(map, world, await loadContours(), request, regionAssignments, rows);
+        addMarkers(map, {
+            ...world,
+            realms: world.realms.map(realm => ({
+                ...realm,
+                categories: {
+                    realm: realm.categories.realm,
+                    region: realm.categories.region
+                }
+            }))
+        });
 
         // Supprime les boutons de zoom uniquement s'ils existent.
         map.zoomControl?.remove();
 
         pinLayer = L.layerGroup().addTo(map);
+        map.on('zoomend', renderPins);
         options(form.elements.realm,Object.keys(realms));updateCategories();refreshFilters();renderList();
         if(rows.length)select(0,false);
         map.on('click',e=>{
-            if(!picking||selected<0)return;
+            if(contourEditor.active||!picking||selected<0)return;
             const p=map.project(e.latlng,world.maxZoom);
             const x=Math.round(p.x),y=Math.round(p.y);
             // Renseigner d'abord les champs obligatoires, puis valider le formulaire.
@@ -265,7 +293,7 @@ picking = false;
 $('pick').textContent = 'Placer par clic';
 
 notify(
-    'Position définie. Complète les champs obligatoires avant de publier.'
+    'Position définie. Complète les champs obligatoires avant d’enregistrer.'
 );
         });
         notify(`${rows.length} lignes chargées. Sélectionne un lieu ou crée-en un.`);
@@ -276,6 +304,8 @@ $('qualityFilter').onchange=renderList;
 $('realmFilter').onchange=()=>{refreshFilters();renderList();};
 $('categoryFilter').onchange=renderList;
 form.elements.realm.onchange=updateCategories;
+form.elements.category.onchange=updateDescriptionField;
+form.elements.description.placeholder=defaultPlaceDescription;
 form.onsubmit=e=>{e.preventDefault();applyForm();};
 $('new').onclick = () => {
     // Rendre le nouveau lieu visible, même si des filtres sont actifs.
@@ -310,7 +340,7 @@ $('new').onclick = () => {
 };
 $('delete').onclick=()=>{
     if(selected<0)return;
-    if(!confirm(`Supprimer « ${rows[selected].name_en} » du CSV ?`))return;
+    if(!confirm(`Supprimer « ${rows[selected].name_en} » ?`))return;
     rows.splice(selected,1);selected=-1;markDirty();renderList();
     if(rows.length)select(0);
 };
@@ -337,17 +367,12 @@ document.addEventListener('keydown',e=>{
 });
 $('locate').onclick=()=>{
     const r=rows[selected];if(!r||!validPoint(r))return notify('Coordonnées manquantes.',true);
-    map.setView(map.unproject([Number(r.x),Number(r.y)],world.maxZoom),Math.max(map.getZoom(),2));
+    map.setView(map.unproject([Number(r.x),Number(r.y)],world.maxZoom),Math.max(map.getZoom(),world.minZoom));
 };
 $('publish').onclick = async () => {
     const button = $('publish');
 
-    if (selected < 0) {
-        notify('Sélectionne un lieu à enregistrer.', true);
-        return;
-    }
-
-    if (!applyForm()) return;
+    if (selected >= 0 && !applyForm()) return;
 
     // Vérifie les données de tous les lieux avant de sauvegarder.
     const requiredKeys = [
@@ -368,7 +393,7 @@ $('publish').onclick = async () => {
         select(invalidIndex);
 
         notify(
-            `Publication interrompue : « ${
+            `Enregistrement interrompu : « ${
                 rows[invalidIndex].name_en || 'Nouveau lieu'
             } » possède des champs obligatoires manquants.`,
             true
@@ -378,37 +403,56 @@ $('publish').onclick = async () => {
     }
 
     button.disabled = true;
-    button.textContent = 'Publication en cours…';
+    $('build').disabled = true;
+    button.textContent = 'Enregistrement en cours…';
 
     try {
-        // 1. Sauvegarde du CSV.
         const saved = await request('/api/places', 'POST', {
             rows
         });
 
         dirty = false;
 
-        // 2. Génération des JSON.
-        const built = await request('/api/build', 'POST', {});
-
-        $('log').textContent = built.output;
-
-        notify(
-            `Publication terminée : ${saved.count} lignes enregistrées. ` +
-            'Recharge la carte publique pour voir les modifications.'
-        );
-
+        const data = await request('/api/places');
+        rows = data.rows;
+        refreshFilters();
+        renderList();
+        if (selected >= 0) select(selected, false);
+        $('log').textContent = `Sauvegarde SQLite : ${saved.backup}`;
+        notify(`${saved.count} lignes enregistrées dans SQLite.`);
     } catch (error) {
         $('log').textContent = error.message;
 
         notify(
-            `Publication interrompue : ${error.message}`,
+            `Enregistrement interrompu : ${error.message}`,
             true
         );
 
     } finally {
         button.disabled = false;
-        button.textContent = 'Enregistrer et publier';
+        $('build').disabled = false;
+        button.textContent = 'Enregistrer';
+    }
+};
+$('build').onclick = async () => {
+    if (dirty) {
+        notify('Enregistre les modifications avant de générer la carte.', true);
+        return;
+    }
+    const button = $('build');
+    const saveButton = $('publish');
+    button.disabled = true;
+    saveButton.disabled = true;
+    try {
+        const built = await request('/api/build', 'POST', {});
+        $('log').textContent = built.output;
+        notify('Carte locale générée. Recharge la carte pour voir les modifications.');
+    } catch (error) {
+        $('log').textContent = error.message;
+        notify('La génération de la carte a échoué.', true);
+    } finally {
+        button.disabled = false;
+        saveButton.disabled = false;
     }
 };
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});

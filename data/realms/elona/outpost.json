@@ -1,1 +1,17 @@
-[]
+[
+  {"id": "camp-hojanu", "name": "Camp Hojanu", "x": 17308, "y": 24769, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "wehhan-terraces", "name": "Wehhan Terraces", "x": 17320, "y": 22447, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "yohlon-haven", "name": "Yohlon Haven", "x": 15296, "y": 24652, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "chantry-of-secrets", "name": "Chantry of Secrets", "x": 16603, "y": 22355, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "mihanu-township", "name": "Mihanu Township", "x": 16992, "y": 20018, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "basalt-grotto", "name": "Basalt Grotto", "x": 14746, "y": 20082, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "honur-hill", "name": "Honur Hill", "x": 18078, "y": 20860, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "yahnur-market", "name": "Yahnur Market", "x": 17918, "y": 21694, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "sunspear-great-hall", "name": "Sunspear Great Hall", "x": 12152, "y": 24600, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "bone-palace", "name": "Bone Palace", "x": 13973, "y": 20310, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "lair-of-the-forgotten", "name": "Lair of the Forgotten", "x": 14474, "y": 19288, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "champions-dawn", "name": "Champion's Dawn", "x": 11848, "y": 25101, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "beknur-harbor", "name": "Beknur Harbor", "x": 11687, "y": 25735, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "kodlonu-hamlet", "name": "Kodlonu Hamlet", "x": 12794, "y": 25815, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "the-astralarium", "name": "The Astralarium", "x": 11703, "y": 24376, "minZoom": 0, "labelMinZoom": 0}
+]

@@ -1,14 +1,175 @@
 {
   "id": "elona",
   "name": "Elona",
-  "title": { "x": 7500, "y": 11500 },
+  "title": {
+    "x": 14980,
+    "y": 22480
+  },
   "categories": {
-    "gate":     { "file": "gate.json",  "icon": { "file": "Gate_Asura.png",  "size": [28, 28] } },
-    "mission":  { "file": "mission.json",  "icon": { "file": "NF_Mission_Icon.png",  "size": [120, 120] } },
-    "outpost":  { "file": "outpost.json",  "icon": { "file": "NF_Outpost_Icon.png",  "size": [65, 65] } },
-    "region":   { "file": "region.json" },
-    "torment":  { "file": "torment.json",  "icon": { "file": "NF_Torment_Mission_Icon.png",  "size": [120, 120] } },
-    "town":  { "file": "town.json",  "icon": { "file": "NF_Town_Icon.png",  "size": [93, 93] } },
-    "zone":     { "file": "zone.json"}
+    "collector": {
+      "file": "collector.json",
+      "icon": {
+        "file": "Collector_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "armor-collector": {
+      "file": "armor-collector.json",
+      "icon": {
+        "file": "Collector_Armor_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "resurrection-shrine": {
+      "file": "resurrection-shrine.json",
+      "icon": {
+        "file": "Resurrection_Shrine_icon.png",
+        "size": [
+          28,
+          27
+        ]
+      }
+    },
+    "arena": {
+      "file": "arena.json",
+      "icon": {
+        "file": "NF_Arena_Icon.png",
+        "size": [
+          65,
+          65
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "3": [
+            58,
+            58
+          ],
+          "4": [
+            92,
+            92
+          ],
+          "5": [
+            92,
+            92
+          ]
+        }
+      }
+    },
+    "gate": {
+      "file": "gate.json",
+      "icon": {
+        "file": "Gate_Asura.png",
+        "size": [
+          28,
+          28
+        ]
+      }
+    },
+    "mission": {
+      "file": "mission.json",
+      "icon": {
+        "file": "NF_Mission_Icon.png",
+        "size": [
+          120,
+          120
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "3": [
+            72,
+            72
+          ],
+          "4": [
+            120,
+            120
+          ],
+          "5": [
+            120,
+            120
+          ]
+        }
+      }
+    },
+    "outpost": {
+      "file": "outpost.json",
+      "icon": {
+        "file": "NF_Outpost_Icon.png",
+        "size": [
+          65,
+          65
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "2": 20,
+          "3": [
+            42,
+            42
+          ],
+          "4": [
+            65,
+            65
+          ],
+          "5": [
+            65,
+            65
+          ]
+        }
+      }
+    },
+    "region": {
+      "file": "region.json"
+    },
+    "torment": {
+      "file": "torment.json",
+      "icon": {
+        "file": "NF_Torment_Mission_Icon.png",
+        "size": [
+          120,
+          120
+        ]
+      }
+    },
+    "town": {
+      "file": "town.json",
+      "icon": {
+        "file": "NF_Town_Icon.png",
+        "size": [
+          93,
+          93
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "2": 28,
+          "3": [
+            60,
+            60
+          ],
+          "4": [
+            93,
+            93
+          ],
+          "5": [
+            93,
+            93
+          ]
+        }
+      }
+    },
+    "zone": {
+      "file": "zone.json",
+      "rule": {
+        "visibleZooms": [4]
+      }
+    }
   }
 }

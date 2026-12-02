@@ -1,14 +1,128 @@
 {
   "id": "tyrie",
   "name": "Tyrie",
-  "title": { "x": 4200, "y": 4200 },
+  "title": {
+    "x": 8000,
+    "y": 11000
+  },
+  "regionContourZones": {
+    "ascalon": [
+      "ascalon-foothills",
+      "diessa-lowlands",
+      "flame-temple-corridor",
+      "dragons-gullet",
+      "the-breach",
+      "old-ascalon",
+      "eastern-frontier",
+      "pockmark-flats",
+      "regent-valley"
+    ]
+  },
   "categories": {
-    "arena":    { "file": "arena.json",  "icon": { "file": "Arena_Icon.png",  "size": [65, 65] } },
-    "gate":     { "file": "gate.json",  "icon": { "file": "Gate_Asura.png",  "size": [28, 28] } },
-    "mission":  { "file": "mission.json",  "icon": { "file": "Mission_Icon.png",  "size": [120, 120] } },
-    "outpost":  { "file": "outpost.json",  "icon": { "file": "Outpost_Icon.png",  "size": [65, 65] } },
-    "region":   { "file": "region.json" },
-    "town":     { "file": "town.json",  "icon": { "file": "Town_Icon.png",  "size": [93, 93] } },
-    "zone":     { "file": "zone.json"}
+    "collector": {
+      "file": "collector.json",
+      "icon": {
+        "file": "Collector_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "armor-collector": {
+      "file": "armor-collector.json",
+      "icon": {
+        "file": "Collector_Armor_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "resurrection-shrine": {
+      "file": "resurrection-shrine.json",
+      "icon": {
+        "file": "Resurrection_Shrine_icon.png",
+        "size": [
+          28,
+          27
+        ]
+      }
+    },
+    "arena": {
+      "file": "arena.json",
+      "icon": {
+        "file": "Arena_Icon.png",
+        "size": [
+          65,
+          65
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "3": [
+            39,
+            41
+          ],
+          "4": [
+            53,
+            57
+          ],
+          "5": [
+            53,
+            57
+          ]
+        }
+      }
+    },
+    "gate": {
+      "file": "gate.json",
+      "icon": {
+        "file": "Gate_Asura.png",
+        "size": [
+          28,
+          28
+        ]
+      }
+    },
+    "mission": {
+      "file": "mission.json",
+      "icon": {
+        "file": "Mission_Icon.png",
+        "size": [
+          120,
+          120
+        ]
+      }
+    },
+    "outpost": {
+      "file": "outpost.json",
+      "icon": {
+        "file": "Outpost_Icon.png",
+        "size": [
+          65,
+          65
+        ]
+      }
+    },
+    "region": {
+      "file": "region.json"
+    },
+    "town": {
+      "file": "town.json",
+      "icon": {
+        "file": "Town_Icon.png",
+        "size": [
+          93,
+          93
+        ]
+      }
+    },
+    "zone": {
+      "file": "zone.json",
+      "rule": {
+        "visibleZooms": [4]
+      }
+    }
   }
 }

@@ -1,4 +1,4 @@
 [
-  {"id": "zaishen-challenge", "name": "Zaishen Challenge", "x": 769, "y": 14854, "minZoom": 2, "labelMinZoom": 3},
-  {"id": "zaishen-elite", "name": "Zaishen Elite", "x": 1080, "y": 14928, "minZoom": 0, "labelMinZoom": 3}
+  {"id": "zaishen-challenge", "name": "Zaishen Challenge", "x": 3018, "y": 29056, "minZoom": 0, "labelMinZoom": 0},
+  {"id": "zaishen-elite", "name": "Zaishen Elite", "x": 3640, "y": 29204, "minZoom": 0, "labelMinZoom": 0}
 ]

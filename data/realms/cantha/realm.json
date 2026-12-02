@@ -1,14 +1,165 @@
 {
   "id": "cantha",
   "name": "Cantha",
-  "title": { "x": 4300, "y": 18500 },
+  "title": {
+    "x": 9000,
+    "y": 36460
+  },
   "categories": {
-    "arena":    { "file": "arena.json", "icon": { "file": "Arena_Icon.png", "size": [28, 28] } },
-    "gate":     { "file": "gate.json",  "icon": { "file": "Gate_Asura.png",  "size": [28, 28] } },
-    "mission":  { "file": "mission.json",  "icon": { "file": "FC_Mission_Icon.png",  "size": [28, 28] } },
-    "region":   { "file": "region.json" },
-    "town":     { "file": "town.json",  "icon": { "file": "FC_Town_Icon.png",  "size": [40, 40] } },
-    "outpost":  { "file": "outpost.json",  "icon": { "file": "FC_Outpost_Icon.png",  "size": [24, 24] } },
-    "zone":     { "file": "zone.json"}
+    "collector": {
+      "file": "collector.json",
+      "icon": {
+        "file": "Collector_icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "armor-collector": {
+      "file": "armor-collector.json",
+      "icon": {
+        "file": "Collector_Armor_Icon.png",
+        "size": [
+          18,
+          18
+        ]
+      }
+    },
+    "resurrection-shrine": {
+      "file": "resurrection-shrine.json",
+      "icon": {
+        "file": "Resurrection_Shrine_icon.png",
+        "size": [
+          28,
+          27
+        ]
+      }
+    },
+    "arena": {
+      "file": "arena.json",
+      "icon": {
+        "file": "Arena_Icon.png",
+        "size": [
+          28,
+          28
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "3": [
+            41,
+            41
+          ],
+          "4": [
+            57,
+            57
+          ],
+          "5": [
+            57,
+            57
+          ]
+        }
+      }
+    },
+    "gate": {
+      "file": "gate.json",
+      "icon": {
+        "file": "Gate_Asura.png",
+        "size": [
+          28,
+          28
+        ]
+      }
+    },
+    "mission": {
+      "file": "mission.json",
+      "icon": {
+        "file": "FC_Mission_Icon.png",
+        "size": [
+          28,
+          28
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "3": [
+            66,
+            66
+          ],
+          "4": [
+            108,
+            108
+          ],
+          "5": [
+            108,
+            108
+          ]
+        }
+      }
+    },
+    "region": {
+      "file": "region.json"
+    },
+    "town": {
+      "file": "town.json",
+      "icon": {
+        "file": "FC_Town_Icon.png",
+        "size": [
+          40,
+          40
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "2": 28,
+          "3": [
+            58,
+            58
+          ],
+          "4": [
+            88,
+            88
+          ],
+          "5": [
+            88,
+            88
+          ]
+        }
+      }
+    },
+    "outpost": {
+      "file": "outpost.json",
+      "icon": {
+        "file": "FC_Outpost_Icon.png",
+        "size": [
+          24,
+          24
+        ]
+      },
+      "rule": {
+        "iconSizes": {
+          "2": 20,
+          "3": [
+            39,
+            39
+          ],
+          "4": [
+            58,
+            58
+          ],
+          "5": [
+            58,
+            58
+          ]
+        }
+      }
+    },
+    "zone": {
+      "file": "zone.json",
+      "rule": {
+        "visibleZooms": [4]
+      }
+    }
   }
 }

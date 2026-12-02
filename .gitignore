@@ -1,2 +1,24 @@
-./_media/*
+# Fichiers temporaires Python
+__pycache__/
+*.pyc
+
+# Sauvegardes locales
+_backup/
+data/source/backups/
+
+# Archives
 GuildWarsReborn.zip
+
+# Ressources cartographiques locales
+# Images maîtresses de travail
+/assets/maps/masters/*-master.png
+/assets/maps/masters/tyria-complete.png
+/_media/
+gw-memorial-source/
+
+# Base SQLite locale de GuildWarsCodex Studio
+/data/db/*.db
+/data/db/*.db-wal
+/data/db/*.db-shm
+/data/db/*.sqlite
+/data/db/*.sqlite3

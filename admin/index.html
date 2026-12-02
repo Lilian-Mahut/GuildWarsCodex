@@ -4,20 +4,20 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <base href="../" />
-    <title>Guild Wars Reborn — Administration</title>
+    <title>GWC - Administration</title>
     <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/markers.css" />
-    <link rel="stylesheet" href="admin/admin.css" />
+    <link rel="stylesheet" href="css/base.css?v=map-labels" />
+    <link rel="stylesheet" href="css/markers.css?v=map-labels" />
+    <link rel="stylesheet" href="admin/admin.css?v=place-popup" />
     <link rel="stylesheet" href="css/cursors.css" />
     <script defer src="vendor/leaflet/leaflet.js"></script>
-    <script type="module" src="admin/admin.js"></script>
+    <script type="module" src="admin/admin.js?v=region-labels-front"></script>
   </head>
   <body>
     <div id="layout">
       <aside id="panel">
         <header>
-          <h1>Guild Wars Reborn</h1>
+          <h1>Guild Wars Codex</h1>
           <small>Administration locale des markers</small>
         </header>
         <div id="notice" role="status">Chargement…</div>
@@ -54,7 +54,7 @@
           <label
             >ID (laisser vide pour génération)<input
               name="id"
-              placeholder="Généré par build-data.py"
+              placeholder="Généré à l’enregistrement"
           /></label>
           <label>Nom anglais<input name="name_en" required /></label>
           <div class="filters">
@@ -99,14 +99,44 @@
               <option value="false">Jamais</option>
             </select>
           </label>
+          <label id="placeDescription" hidden>
+            Texte de la fenêtre sur la carte
+            <textarea name="description" rows="5" disabled></textarea>
+          </label>
           <button type="submit">Appliquer à la liste</button>
         </form>
         <section id="preview" class="preview">
           <h2>Prévisualisation du marker</h2>
           <div id="previewCard"></div>
         </section>
+        <section class="preview" id="contours">
+          <h2>Contours de la carte</h2>
+          <details class="contour-chooser" data-chooser>
+            <summary>Choisir un contour</summary>
+            <div data-contour-list aria-label="Régions, zones et missions"></div>
+          </details>
+          <div class="toolbar">
+            <button type="button" data-edit disabled>Tracer ou modifier</button>
+            <button type="button" data-undo hidden>Retirer le dernier sommet</button>
+            <button type="button" data-restart hidden>Recommencer</button>
+          </div>
+          <div class="contour-colors" data-colors hidden>
+            <label>Couleur du contour
+              <input type="color" data-color value="#a9d5c2">
+            </label>
+            <label>Code hexadécimal
+              <input type="text" data-hex value="#A9D5C2" placeholder="#A9D5C2" maxlength="7" spellcheck="false">
+            </label>
+          </div>
+          <div class="toolbar">
+            <button type="button" data-save hidden>Enregistrer le contour</button>
+            <button type="button" data-cancel hidden>Annuler le tracé</button>
+          </div>
+          <div class="tip" role="status">Les contours de Tyrie et d’Eye of the North sont des tracés d’essai.</div>
+        </section>
         <div class="actions">
-          <button id="publish" type="button">Enregistrer et publier</button>
+          <button id="publish" type="button">Enregistrer</button>
+          <button id="build" type="button">Générer la carte locale</button>
         </div>
         <pre id="log"></pre>
       </aside>

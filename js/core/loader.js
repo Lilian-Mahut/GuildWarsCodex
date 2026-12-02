@@ -1,5 +1,5 @@
 // Chargement des données : world.json, layers.json et chaque royaume
-import { fetchJson } from './http.js';
+import { fetchJson, fetchJsonOptional } from './http.js';
 
 function loadStylesheet(href) {
     const link = document.createElement('link');
@@ -53,7 +53,12 @@ export async function loadWorld() {
 
     world.layers = layers;
     world.iconScales = iconScales;
-    world.realms = await Promise.all(world.realms.map(loadRealm));
+    const [realms, regionAssignments] = await Promise.all([
+        Promise.all(world.realms.map(loadRealm)),
+        fetchJsonOptional('admin/region-assignments.json')
+    ]);
+    world.realms = realms;
+    world.regionAssignments = regionAssignments;
 
     return world;
 }
