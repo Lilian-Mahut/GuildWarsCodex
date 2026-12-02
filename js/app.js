@@ -2,7 +2,7 @@ import { loadWorld } from './core/loader.js?v=region-missions';
 import { initI18n, onLanguageChange, t } from './core/i18n.js';
 import { initMap } from './core/map.js';
 import { addMarkers } from './core/markers.js?v=region-labels-front';
-import { addContourLayers, loadContours } from './core/contours.js?v=nolani-region-color';
+import { addContourLayers, loadContours } from './core/contours.js?v=mission-hover';
 import { addLanguageControl } from './core/language-control.js';
 import { initSearch } from './core/search.js?v=compact';
 
