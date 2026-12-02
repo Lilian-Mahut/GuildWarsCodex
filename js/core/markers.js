@@ -148,25 +148,6 @@ export function addMarkers(map, world, control) {
     regionLabelsPane.style.pointerEvents = 'none';
     const entries = [];
 
-    console.table(
-    world.realms.flatMap(realm =>
-        Object.entries(realm.categories).map(([category, def]) => ({
-            royaume: realm.id,
-            categorie: category,
-            total: def.items?.length ?? 0,
-            valides: (def.items ?? []).filter(item =>
-                item &&
-                Number.isFinite(item.x) &&
-                Number.isFinite(item.y)
-            ).length,
-            regle: {
-                ...world.layers[category],
-                ...def.rule
-            }.kind ?? "MANQUANTE"
-        }))
-    )
-);
-
     world.realms.forEach((realm) => {
         Object.entries(realm.categories).forEach(([category, def]) => {
             // Règle globale (layers.json), complétée ou remplacée par celle du royaume
@@ -175,14 +156,6 @@ export function addMarkers(map, world, control) {
             if (!rule.kind) {
                 console.warn(`"${category}" (${realm.id}) : aucune règle de zoom. Ajoute-la dans layers.json ou dans "rule" du royaume.`);
                 return;
-            }
-            if (realm.id === 'eotn' && category === 'town') {
-                console.log('[DEBUG EOTN TOWN]', {
-                    nombreDeLieux: def.items?.length,
-                    iconeCategorie: def.icon,
-                    iconGlobal: rule.icon,
-                    regle: rule
-                });
             }
             if (rule.kind === 'icon' && !def.icon && !rule.icon) {
                 console.warn(`"${category}" (${realm.id}) : aucune icône définie.`);
@@ -236,8 +209,10 @@ export function addMarkers(map, world, control) {
     // Changement de langue : met à jour tous les noms sans recharger la page
     onLanguageChange(() => entries.forEach(setEntryName));
 
-    console.log(
-    `[GuildWarsReborn] ${entries.length} markers créés`,
-    `| Zoom actuel : ${map.getZoom()}`
-);
+    let highlightedLabel;
+    return function highlightPlaceLabel(item) {
+        highlightedLabel?.classList.remove('gw-search-highlight');
+        highlightedLabel = entries.find(entry => entry.item === item)?.labelEl;
+        highlightedLabel?.classList.add('gw-search-highlight');
+    };
 }

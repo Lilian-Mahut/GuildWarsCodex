@@ -36,10 +36,5 @@ export function initMap(world) {
     map.setMaxBounds(worldBounds);
     map.fitBounds(worldBounds);
 
-    map.on('click', (e) => {
-        const p = map.project(e.latlng, maxZoom);
-        console.log(`{ "x": ${Math.round(p.x)}, "y": ${Math.round(p.y)} }`);
-    });
-
     return map;
 }

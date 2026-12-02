@@ -1,6 +1,6 @@
 import { loadWorld } from '../js/core/loader.js?v=region-missions';
-import { initMap } from '../js/core/map.js';
-import { addMarkers, defaultPlaceDescription, placePopupCategories } from '../js/core/markers.js?v=region-labels-front';
+import { initMap } from '../js/core/map.js?v=quiet-console';
+import { addMarkers, defaultPlaceDescription, placePopupCategories } from '../js/core/markers.js?v=quiet-console';
 import { initI18n } from '../js/core/i18n.js';
 import { loadContours } from '../js/core/contours.js?v=nolani-region-color';
 import { compareNames, placeTypes, renderPlaceTree } from './place-list.js?v=foldable-tree';

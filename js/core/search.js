@@ -1,10 +1,12 @@
 import { getName, onLanguageChange, t } from './i18n.js';
 import { isVisible } from './zoom-rules.js?v=zoom-one-markers';
 
+const greenLabelCategories = new Set(['realm', 'region', 'zone', 'town', 'outpost']);
+
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
-export function initSearch(map, world) {
+export function initSearch(map, world, highlightPlaceLabel) {
     const menu = document.getElementById('map-search-menu');
     const toggle = document.getElementById('map-search-toggle');
     const compact = document.getElementById('map-search-compact');
@@ -19,6 +21,20 @@ export function initSearch(map, world) {
                 .map(item => ({ realm, category, item, rule: { ...world.layers[category], ...definition.rule } }))
         )
     );
+    const resultPane = map.createPane('gw-search-result');
+    resultPane.style.zIndex = '620';
+    resultPane.style.pointerEvents = 'none';
+    const resultMarker = L.marker([0, 0], {
+        pane: 'gw-search-result',
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+            className: 'gw-search-result-marker',
+            html: '<span class="gw-search-star" aria-hidden="true"></span>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+        })
+    });
     let matches = [];
 
     function clearResults() {
@@ -41,7 +57,7 @@ export function initSearch(map, world) {
         }
     }
 
-    function locate({ item, rule }) {
+    function locate({ item, rule, category }) {
         const zooms = Array.from({ length: world.maxZoom - world.minZoom + 1 },
             (_, index) => world.minZoom + index)
             .filter(zoom => isVisible(zoom, rule, item));
@@ -49,7 +65,10 @@ export function initSearch(map, world) {
         const zoom = zooms.reduce((best, candidate) =>
             Math.abs(candidate - preferred) < Math.abs(best - preferred) ? candidate : best,
         zooms[0] ?? preferred);
-        map.setView(map.unproject([item.x, item.y], world.maxZoom), zoom);
+        const position = map.unproject([item.x, item.y], world.maxZoom);
+        resultMarker.setLatLng(position).addTo(map);
+        highlightPlaceLabel(greenLabelCategories.has(category) ? item : undefined);
+        map.setView(position, zoom);
         setExpanded(false, true);
     }
 
@@ -109,6 +128,10 @@ export function initSearch(map, world) {
         event.preventDefault();
         setExpanded(false, true);
     });
+    document.addEventListener('click', () => {
+        resultMarker.remove();
+        highlightPlaceLabel();
+    }, { capture: true });
     document.addEventListener('pointerdown', event => {
         if (!form.hidden && !menu.contains(event.target)) setExpanded(false);
     });
