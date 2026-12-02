@@ -4,6 +4,7 @@ import { initMap } from './core/map.js';
 import { addMarkers } from './core/markers.js?v=region-labels-front';
 import { addContourLayers, loadContours } from './core/contours.js?v=mission-hover';
 import { addLanguageControl } from './core/language-control.js';
+import { initSearch } from './core/search.js?v=compact';
 
 try {
     console.log("Initialisation de l'application Guild Wars 1 Map...");
@@ -17,6 +18,7 @@ try {
     addMarkers(map, world, control);
     loadContours().then(contours => addContourLayers(map, world, contours, { control, revealOnHover: true })).catch(console.error);
     addLanguageControl(map);
+    initSearch(map, world);
     const updateTitle = () => { document.title = t('app.title'); };
     updateTitle();
     onLanguageChange(updateTitle);
